@@ -45,16 +45,34 @@ ASSUMPTIONS = [
 ]
 
 
-def minxss_config(case: str):
+DEFAULT_PARAMS = dict(rail_frac=0.0, G_edge=1.0, G_int_mult=1.0)
+CAL_BOUNDS = dict(rail_frac=(0.0, 0.3), G_edge=(0.1, 3.0), G_int_mult=(0.3, 3.0))
+
+
+def _rail_coating(base: str, f: float) -> str:
+    """Register (once) a coating that is `base` with an area fraction f of black-anodized rails."""
+    from .materials import COATINGS, Coating
+    if f <= 0:
+        return base
+    name = f"{base} + {f * 100:.1f}% black-anodized rails"
+    if name not in COATINGS:
+        b, r = COATINGS[base], COATINGS["Black anodized Al"]
+        COATINGS[name] = Coating(name, (1 - f) * b.alpha + f * 0.73, (1 - f) * b.eps + f * 0.86)  # Table 10 values
+    return name
+
+
+def minxss_config(case: str, params: dict | None = None, array_node: bool = False):
     from .cubesat import ComponentSpec, CubeSatConfig, FaceSpec
     from .orbit import eclipse_fraction
     from .constants import R_EARTH
+    p = dict(DEFAULT_PARAMS, **(params or {}))
     beta = CASE_BETA[case]
     sun_frac = 1.0 - eclipse_fraction(400e3, np.radians(beta), R_EARTH)
     ag = "Silver Teflon (MinXSS tuned)"
-    faces = {"+Z": FaceSpec(ag, 0.6),                                        # MinXSS +X, body solar array
-             "-Z": FaceSpec("MinXSS -X (half Ag-Teflon, half bare Al)", 0.0),
-             "+X": FaceSpec(ag, 0.0), "-X": FaceSpec(ag, 0.0),                # MinXSS +/-Y radiators
+    rail = lambda c: _rail_coating(c, p["rail_frac"])
+    faces = {"+Z": FaceSpec(rail(ag), 0.0 if array_node else 0.6),           # MinXSS +X, body solar array
+             "-Z": FaceSpec(rail("MinXSS -X (half Ag-Teflon, half bare Al)"), 0.0),
+             "+X": FaceSpec(rail(ag), 0.0), "-X": FaceSpec(rail(ag), 0.0),    # MinXSS +/-Y radiators
              "+Y": FaceSpec(ag, 0.0),                                        # MinXSS +Z (ADCS end)
              "-Y": FaceSpec("Delrin", 0.0)}                                  # MinXSS -Z (antenna module)
     comps = [
@@ -67,9 +85,11 @@ def minxss_config(case: str):
         ComponentSpec("X123 electronics", 0.10, 900.0, 0.42, 0.105, ["-X"], 0.005, 0.04, T_min_C=-20, T_max_C=50),
         ComponentSpec("SPS/XP", 0.10, 963.0, 0.25, 0.105, ["-Y"], 0.005, 0.04),
     ]
+    for c in comps:
+        c.G_mount *= p["G_int_mult"]
     return CubeSatConfig(name=f"MinXSS-1 ({case}, β={beta:g}°)", size="3U", long_axis="Y",
                          panel_material="Al 6061-T6", panel_thickness=0.0025, panel_extra_areal_mass=1.0,
-                         panel_extra_cp=900.0, eps_internal=0.04, G_edge=1.0, cell_efficiency=0.09,
+                         panel_extra_cp=900.0, eps_internal=0.04, G_edge=p["G_edge"], cell_efficiency=0.09,
                          faces=faces, components=comps, altitude_km=400.0, beta_deg=beta, attitude="sun",
                          env_case="nominal", solar_flux=1361.0, albedo=0.30, earth_ir=221.5,
                          n_orbits=8, dt=20.0)
@@ -85,32 +105,126 @@ MODEL_NODE = {"ADCS": "ADCS", "CDH/EPS/MoBo": "CDH/EPS/MoBo", "Battery": "Batter
               "X123 electronics": "X123 electronics", "Solar panel": "+Z"}
 
 
+ARRAY = "Body solar array"
+
+
+def simulate_minxss_case(case: str, params: dict | None = None, array_node: bool = False,
+                         n_orbits: int = 8, dt: float = 20.0):
+    """Run one MinXSS case.  array_node=True models the +X body solar array as its own node, joined to the
+    +X plate by the Delrin-washer conductance 0.2 W/K (Table 7) and covering 60 % of that plate."""
+    from .cubesat import CubeSatResult, build_cubesat_network, simulate_cubesat
+    from .environment import PeriodicTable
+    from .materials import COATINGS
+    from .viewfactors import FACE_NAMES
+    cfg = minxss_config(case, params, array_node)
+    cfg.n_orbits, cfg.dt = n_orbits, dt
+    if not array_node:
+        return simulate_cubesat(cfg)
+    net, orbit, fluxes, absorbed, elec, props = build_cubesat_network(cfg)
+    k = FACE_NAMES.index("+Z")
+    A, eps_p = props["area"][k], props["eps"][k]
+    Aa = 0.6 * A
+    cell = COATINGS["GaAs solar cell (w/ coverglass)"]
+    net.add_radiation("+Z", "SPACE", -0.6 * eps_p * A)                  # plate area hidden behind the array
+    net.add_node(ARRAY, 0.15 * 900.0, 293.15)
+    net.add_radiation(ARRAY, "SPACE", cell.eps * Aa)
+    net.add_conductor(ARRAY, "+Z", 0.2)
+    net.add_radiation(ARRAY, "+Z", Aa / (1 / 0.8 + 1 / eps_p - 1))      # array back (FR4) <-> plate
+    face = absorbed.copy()
+    face[:, k] *= 0.4
+    arr = Aa * (cell.alpha * (fluxes["solar"][:, k] + fluxes["albedo"][:, k]) + cell.eps * fluxes["ir"][:, k]) \
+        - cfg.cell_efficiency * Aa * fluxes["solar"][:, k]
+    table = PeriodicTable(fluxes["t"], np.column_stack([face, arr]), orbit.period)
+    net.load_functions = []
+    net.finalize()
+    idx = np.array([net.idx(f) for f in FACE_NAMES] + [net.idx(ARRAY)])
+    N = net.N
+
+    def load(t, T):
+        q = np.zeros(N)
+        q[idx] = table(t)
+        return q
+
+    net.add_load_function(load)
+    Qavg = net.Qconst.copy()
+    Qavg[idx] += table.mean()
+    T_ss = net.steady_state(loads=Qavg, run_hooks=False)
+    P = orbit.period
+    nsteps = int(np.ceil(n_orbits * P / dt))
+    tr = net.transient(n_orbits * P, n_orbits * P / nsteps, T_init=T_ss, method="bdf2")
+    return CubeSatResult(cfg, net, tr, fluxes, absorbed, elec, orbit, props, T_ss)
+
+
+def _compare(case, r, array_node=False):
+    lo = r.last_orbit()
+    rows = []
+    for item, d in FIG18[case].items():
+        node = ARRAY if (array_node and item == "Solar panel") else MODEL_NODE[item]
+        T = lo.T_C(node)
+        m = (float(T.min()), float(T.max()))
+        meas_mid = 0.5 * (d["meas"][0] + d["meas"][1])
+        pred_mid = 0.5 * (d["pred"][0] + d["pred"][1])
+        rows.append(dict(case=case, item=item, model=m, meas=d["meas"], pred=d["pred"],
+                         d_mid=0.5 * (m[0] + m[1]) - meas_mid, d_mid_paper=pred_mid - meas_mid))
+    return rows
+
+
 def simulate_minxss() -> MinXSSResult:
-    from .cubesat import simulate_cubesat
+    """V20: the untuned model exactly as first set up (one node per face)."""
     rows, res = [], {}
     for case in ("cold", "hot"):
-        r = simulate_cubesat(minxss_config(case))
-        res[case] = r
-        lo = r.last_orbit()
-        for item, d in FIG18[case].items():
-            T = lo.T_C(MODEL_NODE[item])
-            m = (float(T.min()), float(T.max()))
-            mid = 0.5 * (m[0] + m[1])
-            meas_mid = 0.5 * (d["meas"][0] + d["meas"][1])
-            pred_mid = 0.5 * (d["pred"][0] + d["pred"][1])
-            rows.append(dict(case=case, item=item, model=m, meas=d["meas"], pred=d["pred"],
-                             d_mid=mid - meas_mid, d_mid_paper=pred_mid - meas_mid))
+        res[case] = simulate_minxss_case(case)
+        rows += _compare(case, res[case])
     return MinXSSResult(rows, res)
 
 
-def fig_minxss(r: MinXSSResult, fig=None):
+def calibrate_minxss(max_iter: int = 30, n_orbits: int = 5, dt: float = 30.0):
+    """Tune rail fraction, panel-edge conductance and internal-mount multiplier on the COLD case only
+    (RMS of the 10 min/max endpoints); the hot case is kept out as an independent check."""
+    from .correlation import nelder_mead
+    keys = list(CAL_BOUNDS)
+    cache = {}
+
+    def obj(x):
+        key = tuple(np.round(x, 5))
+        if key not in cache:
+            p = dict(zip(keys, map(float, x)))
+            rows = _compare("cold", simulate_minxss_case("cold", p, True, n_orbits, dt), True)
+            e = [m - t for row in rows for m, t in zip(row["model"], row["meas"])]
+            cache[key] = float(np.sqrt(np.mean(np.square(e))))
+        return cache[key]
+
+    x, f, _ = nelder_mead(obj, [0.1, 1.0, 1.0], [0.08, 0.6, 0.6], max_iter=max_iter,
+                          bounds=[CAL_BOUNDS[k] for k in keys])
+    return dict(zip(keys, map(float, x))), f, len(cache)
+
+
+@dataclass
+class MinXSSCalResult:
+    params: dict
+    fit_rms: float          # cold-case endpoint RMS after calibration (training)
+    evaluations: int
+    rows: list              # cold (training) + hot (independent check) comparisons
+    results: dict
+
+
+def simulate_minxss_calibrated(max_iter: int = 30) -> MinXSSCalResult:
+    params, f, n = calibrate_minxss(max_iter=max_iter)
+    rows, res = [], {}
+    for case in ("cold", "hot"):
+        res[case] = simulate_minxss_case(case, params, True)
+        rows += _compare(case, res[case], True)
+    return MinXSSCalResult(params, f, n, rows, res)
+
+
+def fig_minxss(r, fig=None, model_label="本程式（未調參）", title="MinXSS-1 在軌溫度範圍：量測 vs 本程式 vs 原論文模型"):
     from . import plotting as P
     fig = fig or P.new_figure(10, 4.8)
     axes = fig.subplots(1, 2, sharey=True)
     items = list(FIG18["cold"])
     for ax, case in zip(axes, ("cold", "hot")):
         rows = [x for x in r.rows if x["case"] == case]
-        spec = [("meas", 0.24, "#2ca02c", 1.0, "在軌量測"), ("model", 0.0, "#1f77b4", 1.0, "本程式（未調參）"),
+        spec = [("meas", 0.24, "#2ca02c", 1.0, "在軌量測"), ("model", 0.0, "#1f77b4", 1.0, model_label),
                 ("pred", -0.24, "#9467bd", 0.6, "論文 TD 模型（熱平衡調參）")]
         for k, x in enumerate(rows):
             y = len(items) - 1 - k
@@ -120,8 +234,9 @@ def fig_minxss(r: MinXSSResult, fig=None):
                 ax.barh(y + dy, w, left=0.5 * (lo + hi) - 0.5 * w, height=0.2, color=col, alpha=al,
                         label=lab if (k == 0 and ax is axes[0]) else None)
         ax.set_yticks(range(len(items)), items[::-1])
+        ax.margins(x=0.05)
         ax.set_xlabel("溫度 [°C]")
         ax.set_title(f"{'冷' if case == 'cold' else '熱'}工況（β ≈ {CASE_BETA[case]:g}°）")
     fig.legend(loc="outside lower center", ncol=3, fontsize=9, frameon=False)
-    fig.suptitle("MinXSS-1 在軌溫度範圍：量測 vs 本程式 vs 原論文模型", fontsize=11)
+    fig.suptitle(title, fontsize=11)
     return fig

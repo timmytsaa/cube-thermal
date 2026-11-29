@@ -133,6 +133,10 @@ def run_showcase(out_dir="docs", validation_dir="validation_report", gif=True, p
     from .minxss import fig_minxss, simulate_minxss
     mx = simulate_minxss()
     save(fig_minxss(mx), "minxss_onorbit.png")
+    from .minxss import simulate_minxss_calibrated
+    mxc = simulate_minxss_calibrated()
+    save(fig_minxss(mxc, model_label="本程式（冷工況校準後）", title="MinXSS-1：以冷工況校準、熱工況獨立檢驗"),
+         "minxss_calibrated.png")
 
     # ---- validation (reuse an existing report, otherwise run it)
     vdst = os.path.join(out_dir, "validation")
@@ -182,6 +186,7 @@ def run_showcase(out_dir="docs", validation_dir="validation_report", gif=True, p
         validation=summary,
         flight=dict(stats=flight.stats, regimes=flight.regimes, t0=flight.t0, T0_C=flight.T0_C, t1=float(flight.t[-1])),
         minxss=mx.rows,
+        minxss_cal=dict(params=mxc.params, rows=mxc.rows, evaluations=mxc.evaluations),
     )
 
 
@@ -398,7 +403,29 @@ t ≥ 19 s 之後誤差在 {s29['max_after19']:.0f} K 以內，最終溫度與�
 在 10 K 內；論文以熱平衡試驗調參後的模型為 RMS {_np.sqrt(_np.mean(dp ** 2)):.1f} K、{int(_np.sum(_np.abs(dp) <= 10))}/{len(dp)}。
 差異主要來自模型簡化：每個面只有一個節點（機身太陽能板與結構板合併，實際以 Delrin 墊圈隔熱）、展開式太陽能板沒有建模、
 黑色陽極處理的結構導軌（α≈0.73）與儀器開孔也沒有納入。這說明在沒有試驗數據調參時，簡化模型的絕對溫度可能差 15–20 K；
-實際設計應以熱平衡試驗（或在軌遙測）配合本程式的「試驗資料比對／校準」功能修正參數。</p></div></section>""")
+實際設計應以熱平衡試驗（或在軌遙測）配合本程式的「試驗資料比對／校準」功能修正參數。</p></div>""")
+        cal = d.get("minxss_cal")
+        if cal:
+            hot = _np.array([x["d_mid"] for x in cal["rows"] if x["case"] == "hot"])
+            cold = _np.array([x["d_mid"] for x in cal["rows"] if x["case"] == "cold"])
+            p = cal["params"]
+            ok = _np.sqrt(_np.mean(hot ** 2)) <= 10 and _np.mean(_np.abs(hot) <= 10) >= 0.7
+            out.append(f"""<h3>校準後交叉驗證：冷工況校準 → 熱工況預測</h3>
+<p>為了避免「用同一組資料調參又拿來評分」，只用冷工況校準，熱工況完全不參與，作為獨立檢驗。先做一項結構改進：
+機身太陽能板改為獨立節點，以論文表 7 的 Delrin 墊圈熱導 0.2 W/K 接到結構板（這項改進是在看到上面的結果後加入的）。
+再以 Nelder–Mead 校準 3 個參數（事先訂定的物理範圍）：黑色導軌面積比 {p['rail_frac']:.2f}（0–0.3）、面板間熱導
+{p['G_edge']:.2f} W/K（0.1–3）、內部安裝熱導倍率 {p['G_int_mult']:.2f}（0.3–3），共 {cal['evaluations']} 次模擬。</p>
+<figure><img src="figures/minxss_calibrated.png" alt="MinXSS-1 冷工況校準後、熱工況獨立檢驗">
+<figcaption>藍色為校準後的本程式。左（冷工況）是訓練資料，右（熱工況）是獨立檢驗。</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>資料</th><th>用途</th><th>中點差 RMS K</th><th>10 K 內</th><th>判定</th></tr></thead><tbody>
+<tr><td>冷工況 β≈1°</td><td>校準（訓練）</td><td class="num">{_np.sqrt(_np.mean(cold ** 2)):.1f}</td><td class="num">{int(_np.sum(_np.abs(cold) <= 10))}/5</td><td class="cat">不評分</td></tr>
+<tr><td>熱工況 β≈75°</td><td>獨立檢驗</td><td class="num">{_np.sqrt(_np.mean(hot ** 2)):.1f}</td><td class="num">{int(_np.sum(_np.abs(hot) <= 10))}/5</td><td>{_pill(bool(ok)).replace("符合", "通過").replace("超出", "未通過")}</td></tr>
+</tbody></table></div>
+<div class="finding"><b>如何看這個結果</b><p>熱工況的獨立預測達到事先訂定的準則，進步主要來自太陽能板獨立節點（太陽能板中點差由 −42 K 降到約 0 K）。
+但校準參數中導軌面積比停在上限、內部熱導倍率停在下限，冷工況的訓練誤差仍有 {_np.sqrt(_np.mean(cold ** 2)):.0f} K，
+X123 電子盒仍偏冷約 15 K。這表示在合理參數範圍內，簡化模型還缺少部分熱路徑（例如儀器開孔的直射陽光、展開式太陽能板）。
+要再進一步，應該增加模型節點，而不是放寬參數範圍。</p></div>""")
+        out.append("</section>")
 
     # ---------------------------------------------------------------- validation
     out.append(f"""<section class="block" id="validation"><h2>驗證：{n_pass}/{len(vcases)} 個案例通過</h2>

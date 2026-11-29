@@ -690,6 +690,32 @@ def v20_minxss_on_orbit():
          Metric("中點差 ≤ 10 K 的比例", frac, (0.7, 1.0), mode="range")], fig_minxss(r))
 
 
+@case
+def v21_minxss_calibrated_holdout():
+    """MinXSS-1: calibrate on the cold case, check the untouched hot case."""
+    from .minxss import CAL_BOUNDS, REFERENCE, fig_minxss, simulate_minxss_calibrated
+    r = simulate_minxss_calibrated()
+    hot = np.array([x["d_mid"] for x in r.rows if x["case"] == "hot"])
+    cold = np.array([x["d_mid"] for x in r.rows if x["case"] == "cold"])
+    p = r.params
+    pinned = [k for k, (lo, hi) in CAL_BOUNDS.items() if min(abs(p[k] - lo), abs(p[k] - hi)) < 1e-3 * (hi - lo)]
+    fig = fig_minxss(r, model_label="本程式（冷工況校準後）",
+                     title="MinXSS-1：以冷工況校準、熱工況獨立檢驗")
+    return CaseResult(
+        "V21", "實測在軌資料：MinXSS-1 校準後交叉驗證（冷工況校準 → 熱工況預測）", "M 實測資料",
+        REFERENCE,
+        "模型結構改進：機身太陽能板改為獨立節點，以 Delrin 墊圈熱導 0.2 W/K（論文表 7）接到 +X 結構板。"
+        "此改進是在看到 V20 結果後加入的。接著只用冷工況（β≈1°）的 10 個溫度端點，以 Nelder–Mead 校準 3 個參數"
+        "（事先訂定的物理範圍：黑色導軌面積比 0–0.3、面板間熱導 0.1–3 W/K、內部安裝熱導倍率 0.3–3），"
+        "熱工況（β≈75°）完全不參與校準，作為獨立檢驗；判定準則同 V20，只用熱工況評分。"
+        f"校準結果：導軌面積比 {p['rail_frac']:.2f}、面板間熱導 {p['G_edge']:.2f} W/K、內部熱導倍率 {p['G_int_mult']:.2f}"
+        f"（{r.evaluations} 次模擬）。訓練（冷工況）中點差 RMS {np.sqrt(np.mean(cold ** 2)):.1f} K，"
+        f"{int(np.sum(np.abs(cold) <= 10))}/5 在 10 K 內。"
+        + (f"注意：{'、'.join(pinned)} 停在範圍邊界，表示在合理參數內無法完全解釋冷工況，模型結構仍有不足。" if pinned else ""),
+        [Metric("熱工況（獨立）中點差 RMS", float(np.sqrt(np.mean(hot ** 2))), 10.0, "K"),
+         Metric("熱工況（獨立）≤ 10 K 的比例", float(np.mean(np.abs(hot) <= 10.0)), (0.7, 1.0), mode="range")], fig)
+
+
 def run_all(progress=None) -> List[CaseResult]:
     out = []
     for k, fn in enumerate(CASES):

@@ -559,6 +559,32 @@
     ]
   },
   {
+    "id": "V21",
+    "title": "實測在軌資料：MinXSS-1 校準後交叉驗證（冷工況校準 → 熱工況預測）",
+    "category": "M 實測資料",
+    "reference": "J. P. Mason et al., 'CubeSat On-Orbit Temperature Comparison to Thermal-Balance-Tuned-Model Predictions', J. Thermophys. Heat Transf. 2018 (MinXSS-1), Fig. 18 & Tables 6–11",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "熱工況（獨立）中點差 RMS",
+        "value": 8.438630538860128,
+        "tol": 10.0,
+        "unit": "K",
+        "passed": true
+      },
+      {
+        "name": "熱工況（獨立）≤ 10 K 的比例",
+        "value": 0.8,
+        "tol": [
+          0.7,
+          1.0
+        ],
+        "unit": "",
+        "passed": true
+      }
+    ]
+  },
+  {
     "id": "E1",
     "title": "twin experiment",
     "truth": {
