@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Generated outputs (regenerate with the CLI; the published copy lives in docs/)
+results/
+validation_report/
+
+# Local tool settings
+.claude/
+.vscode/
+.idea/

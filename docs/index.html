@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Cube Thermal 模擬結果</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="立方衛星與火箭熱平衡模擬器的代表性結果與驗證摘要">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap">
+
+<style>
+/* Layout: single reading column; summary strip + verdict table, then one section per case with metric table and figure plate. */
+:root{
+  --ground:#f3f5f7; --surface:#ffffff; --ink:#16202a; --ink-2:#4a5866; --rule:#d6dde4;
+  --accent:#c4501a; --accent-ink:#ffffff; --cool:#1d6b8c; --pass:#1f7a46; --fail:#b42318; --plate:#ffffff;
+  --chip:#e8edf2;
+  --f-body:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#0f151b; --surface:#16202a; --ink:#e7edf2; --ink-2:#9fb0bf; --rule:#2b3946;
+  --accent:#f0874f; --accent-ink:#1a0d05; --cool:#5fb4d6; --pass:#5cc98a; --fail:#ff7b6e; --plate:#ffffff; --chip:#22303c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#0f151b; --surface:#16202a; --ink:#e7edf2; --ink-2:#9fb0bf; --rule:#2b3946;
+  --accent:#f0874f; --accent-ink:#1a0d05; --cool:#5fb4d6; --pass:#5cc98a; --fail:#ff7b6e; --plate:#ffffff; --chip:#22303c; color-scheme:dark}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header{display:grid;gap:10px}
+.eyebrow{font-family:var(--f-data);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--cool)}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.25;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:20px;margin:0;text-wrap:balance}
+h3{font-size:17px;margin:0;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.lede{color:var(--ink-2)}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:grid;gap:2px}
+.stat b{font-family:var(--f-data);font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--ink-2)}
+.stat.ok b{color:var(--pass)}
+.stat.bad b{color:var(--fail)}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--ink-2);font-weight:600;letter-spacing:.03em;background:var(--chip)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--f-data);font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--cool)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.v{font-family:var(--f-data);font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;display:inline-block}
+.v.pass{color:var(--pass);border:1px solid currentColor}
+.v.fail{color:var(--fail);border:1px solid currentColor}
+.cat{font-family:var(--f-data);font-size:12px;color:var(--ink-2);white-space:nowrap}
+section.case{display:grid;gap:12px;padding-top:22px;border-top:1px solid var(--rule)}
+.case-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.case-head .id{font-family:var(--f-data);color:var(--accent);font-weight:600}
+.ref{font-size:13px;color:var(--ink-2);max-width:none}
+.ref b{color:var(--ink);font-weight:600}
+figure{margin:0;background:var(--plate);border:1px solid var(--rule);border-radius:6px;padding:8px;overflow-x:auto}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto}
+.note{background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:6px;padding:14px 16px;display:grid;gap:8px}
+.note ul{margin:0;padding-left:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.cols>div{min-width:0}
+footer{font-size:12px;color:var(--ink-2);font-family:var(--f-data)}
+code{font-family:var(--f-data);font-size:.92em;background:var(--chip);padding:1px 5px;border-radius:4px}
+</style>
+
+
+<style>
+:root{--warn:#9a5b00;--warn-bg:#fdf3e2;--plate-ink:#4a5866}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--warn:#f2b45a;--warn-bg:#2b2112}}
+:root[data-theme="dark"]{--warn:#f2b45a;--warn-bg:#2b2112}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--rule);border-radius:6px;
+  background:var(--surface);color:var(--ink);text-decoration:none;font-size:14px}
+.links a.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.links a:hover{border-color:var(--accent)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;padding-block:10px;border-block:1px solid var(--rule)}
+nav.toc a{text-decoration:none}
+.strip{grid-template-columns:repeat(auto-fit,minmax(176px,1fr))}
+.stat b{white-space:nowrap;font-size:22px}
+.stat.warn b{color:var(--warn)}
+.stat small{font-size:12px;color:var(--ink-2)}
+section.block{display:grid;gap:16px;padding-top:8px}
+section.block>h2{font-size:22px}
+.spec{display:flex;flex-wrap:wrap;gap:6px}
+.spec span{font-size:13px;background:var(--chip);border-radius:4px;padding:2px 8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid2>figure{min-width:0}
+figure{display:grid;gap:6px}
+figcaption{font-size:13px;color:var(--plate-ink);padding:0 4px 2px}
+.v.warn{color:var(--warn);border:1px solid currentColor}
+.finding{background:var(--warn-bg);border:1px solid var(--rule);border-radius:6px;padding:12px 16px;display:grid;gap:6px}
+.finding ul{margin:0;padding-left:20px}
+pre{margin:0;background:var(--chip);border-radius:6px;padding:12px 14px;overflow-x:auto;font-family:var(--f-data);font-size:13px;line-height:1.55}
+td.dim{color:var(--ink-2)}
+</style>
+
+
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="eyebrow">thermal_sim v1.0.0 · 模擬結果總覽</div>
+<h1>立方衛星與火箭熱平衡模擬結果</h1>
+<p class="lede">這一頁整理 Cube Thermal 模擬器的代表性結果：3U 立方衛星在 500 km 軌道上的溫度、冷熱工況包絡，
+以及探空火箭上升段的氣動加熱與壁面溫度。最後是 19 個驗證案例的摘要，其中包含一組 NASA 飛行實測資料。頁面上的數字與圖都由程式重新計算產生。</p>
+<div class="links"><a class="primary" href="https://github.com/timmytsaa/cube-thermal">GitHub 原始碼</a><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html">完整驗證報告（19 案例）</a><a href="https://github.com/timmytsaa/cube-thermal/archive/refs/heads/main.zip">下載 ZIP</a></div>
+</header>
+<div class="strip">
+<div class="stat warn"><b>18/19</b><span>驗證案例通過</span></div>
+<div class="stat"><b>−19 ~ 28 °C</b><span>3U 面板溫度範圍（標稱工況）</span></div>
+<div class="stat warn"><b>−2.6 °C</b><span>電池最低溫（下限 0 °C）</span></div>
+<div class="stat"><b>35.0 km</b><span>火箭最高點，最大馬赫 3.18</span></div>
+<div class="stat warn"><b>260 °C</b><span>鼻錐外壁最高溫（上限 120 °C）</span></div>
+</div>
+<nav class="toc" aria-label="章節"><a href="#cubesat">立方衛星</a><a href="#cases">冷熱工況</a><a href="#rocket">火箭</a><a href="#flight">飛行實測比對</a><a href="#validation">驗證</a><a href="#run">自己執行</a></nav>
+<section class="block" id="cubesat">
+<h2>立方衛星：3U、500 km、β 30°、對地指向</h2>
+<div class="spec"><span>面板 Al 6061-T6 1.6 mm</span><span>塗層 Black anodized Al</span>
+<span>四個側面 60% 太陽電池，效率 28%</span>
+<span>軌道週期 94.5 min</span><span>地影 35.8%</span>
+<span>模擬 6 圈，取最後一圈</span></div>
+<p>內部元件：電子模組堆疊 1.5 W、電池 0.2 W（加熱器 0.6 W，2/6 °C 開/關）、酬載 1 W。最後兩圈在同一軌道位置的溫差最大 0.53 K，已接近週期穩態；整段暫態的能量收支誤差 0.088%。</p>
+<figure><img src="figures/cubesat_temperatures.png" alt="3U 立方衛星最後兩圈軌道的各節點溫度歷時">
+<figcaption>各節點溫度歷時（最後兩圈，灰底為地影）。面板在進出地影時變化最大，內部元件因熱容較大而變化平緩。</figcaption></figure>
+<div class="grid2">
+<figure><img src="figures/cubesat_body.gif" alt="3U 立方衛星機體溫度 3D 動畫">
+<figcaption>機體表面溫度隨軌道位置變化（3D，一圈軌道）。</figcaption></figure>
+<figure><img src="figures/cubesat_orbit.png" alt="軌道幾何與太陽方向">
+<figcaption>軌道幾何、太陽方向與地影段。</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th>節點</th><th>最低 °C</th><th>最高 °C</th><th>平均 °C</th><th>容許範圍 °C</th><th>判定</th></tr></thead><tbody>
+<tr><td>+X 面板</td><td class="num">−18.3</td><td class="num">16.0</td><td class="num">3.6</td><td class="num dim">—</td><td><span class="cat">—</span></td></tr>
+<tr><td>−X 面板</td><td class="num">−18.5</td><td class="num">27.6</td><td class="num">3.5</td><td class="num dim">—</td><td><span class="cat">—</span></td></tr>
+<tr><td>+Y 面板</td><td class="num">−18.3</td><td class="num">21.6</td><td class="num">6.4</td><td class="num dim">—</td><td><span class="cat">—</span></td></tr>
+<tr><td>−Y 面板</td><td class="num">−18.5</td><td class="num">11.2</td><td class="num">−0.3</td><td class="num dim">—</td><td><span class="cat">—</span></td></tr>
+<tr><td>+Z 端面</td><td class="num">−19.4</td><td class="num">17.9</td><td class="num">3.7</td><td class="num dim">—</td><td><span class="cat">—</span></td></tr>
+<tr><td>−Z 端面</td><td class="num">−17.9</td><td class="num">19.0</td><td class="num">3.4</td><td class="num dim">—</td><td><span class="cat">—</span></td></tr>
+<tr><td>電子模組堆疊</td><td class="num">−2.8</td><td class="num">15.5</td><td class="num">6.5</td><td class="num dim">−30 ~ 70</td><td><span class="v pass">符合</span></td></tr>
+<tr><td>電池</td><td class="num">−2.6</td><td class="num">14.3</td><td class="num">6.1</td><td class="num dim">0 ~ 45</td><td><span class="v fail">超出</span></td></tr>
+<tr><td>酬載</td><td class="num">−2.8</td><td class="num">15.2</td><td class="num">6.3</td><td class="num dim">−20 ~ 50</td><td><span class="v pass">符合</span></td></tr>
+</tbody></table></div>
+<figure><img src="figures/cubesat_fluxes.png" alt="各面吸收的太陽、反照、地球紅外熱通量">
+<figcaption>各面吸收的外部熱流：太陽直射、地球反照與地球紅外。</figcaption></figure></section>
+<section class="block" id="cases"><h2>冷、標稱、熱工況比較</h2>
+<p>熱設計要同時看最冷與最熱的情況。冷工況取 β 0°（地影最長）、低太陽常數與低反照、酬載關機；熱工況取 β 70°（幾乎全程日照）
+與高太陽常數、高反照、高地球紅外。環境參數依 NASA/TM‑2001‑211221 的設計值。</p>
+<figure><img src="figures/cubesat_envelope.png" alt="冷、標稱、熱三個工況的溫度包絡">
+<figcaption>三個工況下各節點最後一圈的溫度範圍，黑色端線為元件容許上下限。</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>工況</th><th>太陽常數／反照／地球紅外</th><th>地影</th><th>面板 °C</th><th>內部元件 °C</th><th>超出容許</th></tr></thead><tbody>
+<tr><td>冷工況（β 0°、酬載關機）</td><td class="num">1322 W/m² ／ 0.25 ／ 216 W/m²</td><td class="num">38.1%</td><td class="num">−33.5 ~ 9.7</td><td class="num">−22.4 ~ −4.5</td><td>電池最低 −17.6 °C（下限 0 °C）<br>酬載最低 −22.4 °C（下限 -20 °C）</td></tr>
+<tr><td>標稱工況（β 30°）</td><td class="num">1361 W/m² ／ 0.30 ／ 237 W/m²</td><td class="num">35.8%</td><td class="num">−19.4 ~ 27.6</td><td class="num">−2.8 ~ 15.5</td><td>電池最低 −2.6 °C（下限 0 °C）</td></tr>
+<tr><td>熱工況（β 70°）</td><td class="num">1414 W/m² ／ 0.35 ／ 258 W/m²</td><td class="num">0.0%</td><td class="num">14.3 ~ 37.6</td><td class="num">23.8 ~ 27.2</td><td><span class="v pass">全部符合</span></td></tr>
+</tbody></table></div>
+<div class="finding"><b>設計上要處理的地方</b><ul><li>冷工況（β 0°、酬載關機）：電池最低 −17.6 °C（下限 0 °C）</li><li>冷工況（β 0°、酬載關機）：酬載最低 −22.4 °C（下限 -20 °C）</li><li>標稱工況（β 30°）：電池最低 −2.6 °C（下限 0 °C）</li></ul><p>電池加熱器目前 0.6 W，不足以在地影期間維持 0 °C 以上。可以加大加熱器功率、降低電池對面板的安裝熱導，或把電池移到較暖的位置，再用冷工況重跑確認。</p></div>
+</section>
+<section class="block" id="rocket"><h2>探空火箭上升段：直徑 160 mm、推力 3.5 kN、燃燒 20 s</h2>
+<div class="spec"><span>乾重 30 kg</span><span>推進劑 30 kg</span><span>比衝 238 s</span>
+<span>發射仰角 85°</span><span>最高點 35.0 km（90 s）</span>
+<span>最大速度 961 m/s</span><span>最大馬赫 3.18</span><span>最大動壓 206 kPa</span></div>
+<p>彈道使用美國標準大氣 1976；駐點加熱用 Fay–Riddell，錐面與箭體用 Eckert 參考溫度法（錐面邊界條件由 Taylor–Maccoll 圓錐流場求得）；
+每個位置以多層 1‑D 壁面計算熱傳導。能量收支誤差 0.0002%。</p>
+<div class="grid2">
+<figure><img src="figures/rocket_trajectory.png" alt="火箭高度、速度、馬赫數與動壓歷時"><figcaption>彈道：高度、速度、馬赫數與動壓。</figcaption></figure>
+<figure><img src="figures/rocket_heating.png" alt="各位置氣動加熱熱通量與恢復溫度"><figcaption>各位置的氣動加熱熱通量與恢復溫度。</figcaption></figure>
+<figure><img src="figures/rocket_walls.png" alt="壁面內外表面與酬載溫度"><figcaption>壁面內、外表面與酬載溫度，含燃燒結束後 60 s。</figcaption></figure>
+<figure><img src="figures/rocket_profile_cone.png" alt="鼻錐錐面壁厚方向溫度分布"><figcaption>鼻錐錐面（玻璃纖維 3 mm）壁厚方向溫度分布。</figcaption></figure>
+</div>
+<div class="tbl"><table><thead><tr><th>位置</th><th>壁材</th><th>最大熱通量 kW/m²</th><th>最高恢復溫度 °C</th><th>外壁最高 °C</th><th>內壁最高 °C</th><th>上限 °C</th><th>判定</th></tr></thead><tbody>
+<tr><td>鼻錐尖端（駐點）</td><td>不鏽鋼 304 4 mm</td><td class="num">417</td><td class="num">414</td><td class="num">231</td><td class="num">228</td><td class="num dim">800</td><td><span class="v pass">符合</span></td></tr>
+<tr><td>鼻錐錐面（x = 0.30 m）</td><td>玻璃纖維 GFRP 3 mm</td><td class="num">70</td><td class="num">368</td><td class="num">260</td><td class="num">129</td><td class="num dim">120</td><td><span class="v fail">超出</span></td></tr>
+<tr><td>酬載艙（x = 1.0 m）</td><td>鋁 6061-T6 2.5 mm</td><td class="num">82</td><td class="num">364</td><td class="num">159</td><td class="num">159</td><td class="num dim">150</td><td><span class="v fail">超出</span></td></tr>
+<tr><td>後段箭體（x = 2.5 m）</td><td>碳纖維 CFRP 3 mm</td><td class="num">54</td><td class="num">364</td><td class="num">175</td><td class="num">138</td><td class="num dim">120</td><td><span class="v fail">超出</span></td></tr>
+</tbody></table></div>
+<div class="finding"><b>結果解讀</b><p>酬載最高 33.0 °C（上限 60 °C），在容許範圍內。</p><p>鼻錐錐面（x = 0.30 m）、酬載艙（x = 1.0 m）、後段箭體（x = 2.5 m） 的外壁溫度超過材料上限。這組預設火箭沒有隔熱層，可以在外層加軟木或矽酚醛隔熱材，範例見 examples/rocket_spaceshot_cork.json。</p></div>
+</section>
+<section class="block" id="flight"><h2>飛行實測比對：NASA 15° 圓錐（Mach 5.2）</h2>
+<p>NASA TN D‑888（Rumsey &amp; Lee，1961）記錄了一枚三節火箭模型在 Wallops Island 試射時，15° 圓錐鼻錐 Inconel 蒙皮
+（厚約 0.027 in）的溫度。這裡把報告中量測的 Mach 數與高度歷時直接當成輸入，讓程式計算蒙皮溫度，再和量測值比較。
+原始報告只有圖，數值由掃描圖數位化取得（誤差約 ±0.1 s、±3 K）。判定準則在比對前訂定：最大誤差 ≤ 25 K、RMS ≤ 15 K。</p>
+<figure><img src="figures/flight_d888.png" alt="NASA TN D-888 蒙皮溫度量測與模型比較">
+<figcaption>左：蒙皮內壁溫度，圓點為量測、實線為模型（t = 14 s 起，初溫 55.1 °C）。右：作為輸入的量測彈道。</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>位置（距尖端）</th><th>邊界層</th><th>比對時段</th><th>平均偏差 K</th><th>RMS K</th><th>最大誤差 K</th><th>判定</th></tr></thead><tbody>
+<tr><td>6.5 in</td><td>層流</td><td class="num">14.0–23.3 s</td><td class="num">7.3</td><td class="num">10.2</td><td class="num">16.9</td><td><span class="v pass">通過</span></td></tr>
+<tr><td>29 in</td><td>紊流</td><td class="num">16.0–23.3 s</td><td class="num">9.8</td><td class="num">15.9</td><td class="num">36.7</td><td><span class="v fail">未通過</span></td></tr>
+</tbody></table></div>
+<div class="finding"><b>結果解讀</b>
+<p>層流位置（6.5 in）全程在準則內。紊流位置（29 in）的溫度上升時間點比量測早約 0.27 s，
+在 t = 17.7 s 的急升段（量測升溫率約 139 K/s）誤差達 37 K，超過準則；
+t ≥ 19 s 之後誤差在 13 K 以內，最終溫度與量測幾乎一致。可能原因包括：模型假設從頭就是完全紊流
+（實際在急升初期可能仍在轉捩）、報告使用當日探空大氣而模型使用 USSA‑1976，以及數位化的時間誤差。</p></div>
+</section>
+<section class="block" id="validation"><h2>驗證：18/19 個案例通過</h2>
+<p>每個案例都把程式結果和一個獨立、可信賴的參考比較：精確解析解、官方標準表列值、文獻型錄值，或獨立的數值方法。
+完整的指標、容許值與圖表在<a href="https://timmytsaa.github.io/cube-thermal/validation/index.html">驗證報告</a>。</p>
+<div class="tbl"><table><thead><tr><th>ID</th><th>案例</th><th>類別</th><th>主要指標</th><th>判定</th></tr></thead><tbody>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v01">V01</a></td><td>集總熱容對流冷卻（指數解）與時間收斂階數</td><td class="cat">A 解析解</td><td class="num">BDF2 最大誤差 (Δt=12.5 s): 0.00455 K</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v02">V02</a></td><td>純輻射冷卻至深太空（非線性 T⁴ 解析解）</td><td class="cat">A 解析解</td><td class="num">最大誤差: 0.000121 K</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v03">V03</a></td><td>輻射平衡溫度（向日平板、1 AU 黑體球）</td><td class="cat">A 解析解</td><td class="num">平板誤差: 3.9e-09 K</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v04">V04</a></td><td>雙節點耦合網路（特徵值解析解）</td><td class="cat">A 解析解</td><td class="num">最大誤差: 0.00122 K</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v05">V05</a></td><td>半無限固體定熱通量加熱（壁面 1-D 傳導）</td><td class="cat">A 解析解</td><td class="num">表面溫升相對誤差 (t&gt;2 s): 0.00192 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v06">V06</a></td><td>雙層複合壁穩態熱傳（串聯熱阻）</td><td class="cat">A 解析解</td><td class="num">熱通量相對誤差: 1.35e-11 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v07">V07</a></td><td>時變邊界溫度（線性升溫）之響應</td><td class="cat">A 解析解</td><td class="num">最大誤差: 0.000183 K</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v08">V08</a></td><td>灰體封閉空間輻射交換（輻射度法）</td><td class="cat">A 解析解</td><td class="num">最大相對誤差: 5.72e-16 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v09">V09</a></td><td>矩形箱體內部視角因子（Howell 型錄 C-11/C-14）</td><td class="cat">B 文獻基準</td><td class="num">立方體對面 F 與型錄差: 4.9e-06 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v10">V10</a></td><td>平板對地球視角因子（地球紅外/反照）</td><td class="cat">B 文獻基準</td><td class="num">平板 F 最大絕對差: 8.07e-05 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v11">V11</a></td><td>軌道地影時間（類 ISS 軌道）</td><td class="cat">B 文獻基準</td><td class="num">解析 vs 取樣 最大差（軌道比例）: 4.97e-06 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v12">V12</a></td><td>美國標準大氣 1976（火箭氣動加熱輸入）</td><td class="cat">B 文獻基準</td><td class="num">溫度最大差: 0.000457 K</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v13">V13</a></td><td>火箭彈道（理想火箭方程式）</td><td class="cat">A 解析解</td><td class="num">熄火速度相對誤差: 4.71e-14 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v14">V14</a></td><td>駐點氣動加熱：Fay–Riddell vs. 兩種經驗關係式</td><td class="cat">C 交叉比對</td><td class="num">FR/SG 比值範圍下限: 0.907 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v15">V15</a></td><td>圓錐超音速流場（Taylor–Maccoll）</td><td class="cat">C 交叉比對</td><td class="num">θc=0.5° 時 β−μ: 5.73e-06 °</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v16">V16</a></td><td>整機模型組裝檢查：等溫黑體翻滾立方衛星</td><td class="cat">D 模型一致性</td><td class="num">溫度差: -0.00788 K</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v17">V17</a></td><td>全模型能量守恆（立方衛星、火箭）</td><td class="cat">D 模型一致性</td><td class="num">立方衛星相對不平衡: 0.000886 </td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v18">V18</a></td><td>溫度相依比熱（集總節點、定熱源）</td><td class="cat">A 解析解</td><td class="num">最大誤差 (Δt=1 s): 0.123 K</td><td><span class="v pass">通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v19">V19</a></td><td>實測飛行資料：NASA 15° 圓錐蒙皮溫度（Mach 1–5.2）</td><td class="cat">M 實測資料</td><td class="num">站 6.5 in 最大誤差: 16.9 K</td><td><span class="v fail">未通過</span></td></tr>
+</tbody></table></div>
+<div class="note"><b>尚未完成：立方衛星的實測比對</b>
+<p>A–D 類案例證明求解器與各物理模組算得正確，M 類案例用公開的火箭飛行量測檢驗氣動加熱模型。立方衛星的塗層吸收率與發射率、
+接觸熱導、元件功耗這些設計參數是否符合實際硬體，仍需熱真空熱平衡試驗或在軌遙測來確認。程式已內建比對與自動校準流程
+（GUI「試驗資料比對」頁，或 <code>python -m thermal_sim correlate</code>）。</p>
+<p>雙生試驗示範：從合成資料找回已知參數（G_edge 0.595，真值 0.600；校準後 RMS 0.30 K）。這份資料由程式產生，只證明校準流程可用。</p></div></section>
+<section class="block" id="run"><h2>自己執行</h2>
+<p>需要 Python 3.10 以上，只依賴 numpy、matplotlib 與 pillow。</p>
+<pre>git clone https://github.com/timmytsaa/cube-thermal.git
+cd cube-thermal
+pip install -r requirements.txt
+python run_gui.py                                  # 圖形介面
+python -m thermal_sim validate --out validation_report   # 重跑全部驗證案例
+python -m thermal_sim showcase --out docs          # 重新產生這一頁</pre>
+</section>
+<footer>產生時間 2026-11-29 22:49 · thermal_sim v1.0.0 · 以 <code>python -m thermal_sim showcase</code> 重現</footer></div>
+</body>
+</html>

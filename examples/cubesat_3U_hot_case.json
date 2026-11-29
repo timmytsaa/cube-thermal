@@ -1,0 +1,98 @@
+{
+  "name": "3U 熱工況 (高β, hot)",
+  "size": "3U",
+  "dims": null,
+  "long_axis": "Z",
+  "panel_material": "Al 6061-T6",
+  "panel_thickness": 0.0016,
+  "panel_extra_areal_mass": 1.2,
+  "panel_extra_cp": 900.0,
+  "eps_internal": 0.8,
+  "G_edge": 0.3,
+  "cell_efficiency": 0.28,
+  "faces": {
+    "+X": {
+      "coating": "Black anodized Al",
+      "solar_cell_fraction": 0.6
+    },
+    "-X": {
+      "coating": "Black anodized Al",
+      "solar_cell_fraction": 0.6
+    },
+    "+Y": {
+      "coating": "Black anodized Al",
+      "solar_cell_fraction": 0.6
+    },
+    "-Y": {
+      "coating": "Black anodized Al",
+      "solar_cell_fraction": 0.6
+    },
+    "+Z": {
+      "coating": "Black anodized Al",
+      "solar_cell_fraction": 0.0
+    },
+    "-Z": {
+      "coating": "Black anodized Al",
+      "solar_cell_fraction": 0.0
+    }
+  },
+  "components": [
+    {
+      "name": "Electronics stack",
+      "mass": 0.8,
+      "cp": 900.0,
+      "power": 1.5,
+      "G_mount": 0.3,
+      "mount_faces": null,
+      "area": 0.06,
+      "emissivity": 0.85,
+      "heater_power": 0.0,
+      "heater_on_C": 0.0,
+      "heater_off_C": 5.0,
+      "T_min_C": -30,
+      "T_max_C": 70
+    },
+    {
+      "name": "Battery",
+      "mass": 0.25,
+      "cp": 1000.0,
+      "power": 0.2,
+      "G_mount": 0.1,
+      "mount_faces": null,
+      "area": 0.02,
+      "emissivity": 0.85,
+      "heater_power": 0.6,
+      "heater_on_C": 2.0,
+      "heater_off_C": 6.0,
+      "T_min_C": 0,
+      "T_max_C": 45
+    },
+    {
+      "name": "Payload",
+      "mass": 0.6,
+      "cp": 900.0,
+      "power": 1.0,
+      "G_mount": 0.2,
+      "mount_faces": null,
+      "area": 0.05,
+      "emissivity": 0.85,
+      "heater_power": 0.0,
+      "heater_on_C": 0.0,
+      "heater_off_C": 5.0,
+      "T_min_C": -20,
+      "T_max_C": 50
+    }
+  ],
+  "altitude_km": 500.0,
+  "beta_deg": 70.0,
+  "attitude": "nadir",
+  "env_case": "hot",
+  "solar_flux": null,
+  "albedo": null,
+  "earth_ir": null,
+  "n_orbits": 6,
+  "dt": 20.0,
+  "method": "bdf2",
+  "init": "steady",
+  "flux_steps": 360
+}

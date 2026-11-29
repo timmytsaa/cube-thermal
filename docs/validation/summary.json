@@ -1,0 +1,557 @@
+[
+  {
+    "id": "V01",
+    "title": "集總熱容對流冷卻（指數解）與時間收斂階數",
+    "category": "A 解析解",
+    "reference": "Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, §5.2 (lumped capacitance)",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "BDF2 最大誤差 (Δt=12.5 s)",
+        "value": 0.004547320823689915,
+        "tol": 0.01,
+        "unit": "K",
+        "passed": 1.0
+      },
+      {
+        "name": "Euler 收斂階數",
+        "value": 0.9674620234021759,
+        "tol": [
+          0.9,
+          1.1
+        ],
+        "unit": "",
+        "passed": 1.0
+      },
+      {
+        "name": "BDF2 收斂階數",
+        "value": 1.9381595032852317,
+        "tol": [
+          1.85,
+          2.15
+        ],
+        "unit": "",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V02",
+    "title": "純輻射冷卻至深太空（非線性 T⁴ 解析解）",
+    "category": "A 解析解",
+    "reference": "C dT/dt = −σεA T⁴ ⇒ T(t) = (T0⁻³ + 3σεA t / C)^(−1/3)",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "最大誤差",
+        "value": 0.00012141567157186728,
+        "tol": 0.05,
+        "unit": "K",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V03",
+    "title": "輻射平衡溫度（向日平板、1 AU 黑體球）",
+    "category": "A 解析解",
+    "reference": "T = (αS/(εσ))^¼；黑體球 T = (S/4σ)^¼ ≈ 278 K（S=1361 W/m²，教科書經典值）",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "平板誤差",
+        "value": 3.89525212085573e-09,
+        "tol": 1e-06,
+        "unit": "K",
+        "passed": 1.0
+      },
+      {
+        "name": "球體誤差",
+        "value": 1.1595773230510531e-08,
+        "tol": 1e-06,
+        "unit": "K",
+        "passed": 1.0
+      },
+      {
+        "name": "黑體球溫度",
+        "value": 278.32139936999624,
+        "tol": [
+          277.5,
+          279.5
+        ],
+        "unit": "K",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V04",
+    "title": "雙節點耦合網路（特徵值解析解）",
+    "category": "A 解析解",
+    "reference": "線性 ODE 系統 dT/dt = A T + b 之矩陣指數解",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "最大誤差",
+        "value": 0.0012175206505276037,
+        "tol": 0.01,
+        "unit": "K",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V05",
+    "title": "半無限固體定熱通量加熱（壁面 1-D 傳導）",
+    "category": "A 解析解",
+    "reference": "Carslaw & Jaeger, Conduction of Heat in Solids (1959) §2.9；Incropera Eq. 5.59",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "表面溫升相對誤差 (t>2 s)",
+        "value": 0.0019216237936132848,
+        "tol": 0.01,
+        "unit": "",
+        "passed": 1.0
+      },
+      {
+        "name": "剖面最大誤差",
+        "value": 0.001047660029769304,
+        "tol": 0.3,
+        "unit": "K",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V06",
+    "title": "雙層複合壁穩態熱傳（串聯熱阻）",
+    "category": "A 解析解",
+    "reference": "q = ΔT / (1/h_o + Σ L/k + 1/h_i)",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "熱通量相對誤差",
+        "value": 1.3451829921153743e-11,
+        "tol": 1e-09,
+        "unit": "",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V07",
+    "title": "時變邊界溫度（線性升溫）之響應",
+    "category": "A 解析解",
+    "reference": "T(t) = T0 + r t − r τ (1 − e^(−t/τ))",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "最大誤差",
+        "value": 0.00018253140120805256,
+        "tol": 0.01,
+        "unit": "K",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V08",
+    "title": "灰體封閉空間輻射交換（輻射度法）",
+    "category": "A 解析解",
+    "reference": "Incropera Table 13.3：同心球、無限平行板兩表面封閉空間",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "最大相對誤差",
+        "value": 5.718366333295658e-16,
+        "tol": 1e-10,
+        "unit": "",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "V09",
+    "title": "矩形箱體內部視角因子（Howell 型錄 C-11/C-14）",
+    "category": "B 文獻基準",
+    "reference": "J. R. Howell, A Catalog of Radiation Heat Transfer Configuration Factors：立方體對面 0.1998、鄰面 0.2000",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "立方體對面 F 與型錄差",
+        "value": 4.895698387463732e-06,
+        "tol": 0.0001,
+        "unit": "",
+        "passed": 1.0
+      },
+      {
+        "name": "立方體鄰面 F 與型錄差",
+        "value": 3.776075403166823e-06,
+        "tol": 0.0001,
+        "unit": "",
+        "passed": 1.0
+      },
+      {
+        "name": "總和律 |ΣF−1|",
+        "value": 4.440892098500626e-16,
+        "tol": 1e-12,
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "互易律 |A_iF_ij−A_jF_ji|",
+        "value": 0.0,
+        "tol": 1e-14,
+        "unit": "m²",
+        "passed": true
+      },
+      {
+        "name": "蒙地卡羅最大 |z|",
+        "value": 2.357851570175422,
+        "tol": 4.0,
+        "unit": "σ",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "V10",
+    "title": "平板對地球視角因子（地球紅外/反照）",
+    "category": "B 文獻基準",
+    "reference": "Gilmore, Spacecraft Thermal Control Handbook Vol. I (2002) ch.2；NASA TFAWS 軌道熱環境講義之平板-球體視角因子閉合式",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "平板 F 最大絕對差",
+        "value": 8.072899670225064e-05,
+        "tol": 0.0005,
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "球體（翻滾平均）F 差",
+        "value": 1.1102230246251565e-15,
+        "tol": 1e-06,
+        "unit": "",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V11",
+    "title": "軌道地影時間（類 ISS 軌道）",
+    "category": "B 文獻基準",
+    "reference": "Rickman, NASA TFAWS 'Introduction to Orbital Mechanics and Spacecraft Attitudes for Thermal Engineers' 地影比例式；ISS 最長地影約 36 min（約 92–93 min 週期）",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "解析 vs 取樣 最大差（軌道比例）",
+        "value": 4.970415896476954e-06,
+        "tol": 0.0002,
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "β=0 地影時間",
+        "value": 35.966069156538296,
+        "tol": [
+          35.0,
+          37.0
+        ],
+        "unit": "min",
+        "passed": 1.0
+      },
+      {
+        "name": "週期",
+        "value": 92.8240099547169,
+        "tol": [
+          92.0,
+          93.5
+        ],
+        "unit": "min",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V12",
+    "title": "美國標準大氣 1976（火箭氣動加熱輸入）",
+    "category": "B 文獻基準",
+    "reference": "U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562, NASA-TM-X-74335) 官方表列值",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "溫度最大差",
+        "value": 0.00045677819650791207,
+        "tol": 0.01,
+        "unit": "K",
+        "passed": true
+      },
+      {
+        "name": "壓力最大相對差",
+        "value": 1.866603403311018e-05,
+        "tol": 0.0001,
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "密度最大相對差",
+        "value": 6.240814197089328e-06,
+        "tol": 0.0001,
+        "unit": "",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "V13",
+    "title": "火箭彈道（理想火箭方程式）",
+    "category": "A 解析解",
+    "reference": "Tsiolkovsky：Δv = v_e ln(m0/mf)；定重力無阻力垂直飛行之熄火高度與遠地點閉合解",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "熄火速度相對誤差",
+        "value": 4.707345624410664e-14,
+        "tol": 0.0001,
+        "unit": "",
+        "passed": 1.0
+      },
+      {
+        "name": "熄火高度相對誤差",
+        "value": 4.440892098500626e-14,
+        "tol": 0.0001,
+        "unit": "",
+        "passed": 1.0
+      },
+      {
+        "name": "遠地點相對誤差",
+        "value": -4.1648717807873936e-10,
+        "tol": 0.0001,
+        "unit": "",
+        "passed": 1.0
+      }
+    ]
+  },
+  {
+    "id": "V14",
+    "title": "駐點氣動加熱：Fay–Riddell vs. 兩種經驗關係式",
+    "category": "C 交叉比對",
+    "reference": "Fay & Riddell, J. Aeronaut. Sci. 25 (1958)；Sutton & Graves, NASA TR R-376 (1971)；Detra, Kemp & Riddell, Jet Propulsion 27 (1957)（以震波管試驗數據擬合）",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "FR/SG 比值範圍下限",
+        "value": 0.9068090432170294,
+        "tol": [
+          0.8,
+          1.2
+        ],
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "FR/SG 比值範圍上限",
+        "value": 1.0841745281858535,
+        "tol": [
+          0.8,
+          1.2
+        ],
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "FR/DKR 比值範圍下限",
+        "value": 0.9581160362564473,
+        "tol": [
+          0.8,
+          1.2
+        ],
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "FR/DKR 比值範圍上限",
+        "value": 0.9965660887692439,
+        "tol": [
+          0.8,
+          1.2
+        ],
+        "unit": "",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "V15",
+    "title": "圓錐超音速流場（Taylor–Maccoll）",
+    "category": "C 交叉比對",
+    "reference": "Anderson, Modern Compressible Flow ch.10；高超音速相似律 β/θc ≈ √((γ+1)/2 + 1/K²)（K=M θc）",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "θc=0.5° 時 β−μ",
+        "value": 5.729579942500221e-06,
+        "tol": 0.5,
+        "unit": "°",
+        "passed": true
+      },
+      {
+        "name": "與相似律最大相對差 (K≥1)",
+        "value": 0.018919209858783592,
+        "tol": 0.05,
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "圓錐震波弱於楔形（1=是）",
+        "value": 1.0,
+        "tol": [
+          1,
+          1
+        ],
+        "unit": "",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "V16",
+    "title": "整機模型組裝檢查：等溫黑體翻滾立方衛星",
+    "category": "D 模型一致性",
+    "reference": "黑體等溫球之軌道平均能量平衡（Gilmore ch.2 手算公式）；f_E 用 V11 解析式、F̄ 用球體視角因子",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "溫度差",
+        "value": -0.00787731773749556,
+        "tol": 0.1,
+        "unit": "K",
+        "passed": 1.0
+      },
+      {
+        "name": "節點間溫差",
+        "value": 5.684341886080802e-14,
+        "tol": 0.05,
+        "unit": "K",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "V17",
+    "title": "全模型能量守恆（立方衛星、火箭）",
+    "category": "D 模型一致性",
+    "reference": "第一定律：Σ C ΔT = ∫(負載 + 邊界淨熱流) dt",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "立方衛星相對不平衡",
+        "value": 0.000885792177316407,
+        "tol": 0.001,
+        "unit": "",
+        "passed": 1.0
+      },
+      {
+        "name": "火箭相對不平衡",
+        "value": 1.8528221337001373e-06,
+        "tol": 0.001,
+        "unit": "",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "V18",
+    "title": "溫度相依比熱（集總節點、定熱源）",
+    "category": "A 解析解",
+    "reference": "∫C(T)dT = Q t，C = C0[1 + b(T−T0)] ⇒ T − T0 = (√(1 + 2bQt/C0) − 1)/b",
+    "passed": true,
+    "metrics": [
+      {
+        "name": "最大誤差 (Δt=1 s)",
+        "value": 0.12253543788767729,
+        "tol": 0.5,
+        "unit": "K",
+        "passed": true
+      },
+      {
+        "name": "收斂階數",
+        "value": 1.0000359575488726,
+        "tol": [
+          0.85,
+          1.25
+        ],
+        "unit": "",
+        "passed": true
+      },
+      {
+        "name": "能量相對不平衡",
+        "value": 0.00017317496321215078,
+        "tol": 0.001,
+        "unit": "",
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "V19",
+    "title": "實測飛行資料：NASA 15° 圓錐蒙皮溫度（Mach 1–5.2）",
+    "category": "M 實測資料",
+    "reference": "C. B. Rumsey, D. B. Lee, NASA TN D-888, 1961: free-flight skin temperatures on a 15° cone, Figs. 2–4(a) digitized",
+    "passed": false,
+    "metrics": [
+      {
+        "name": "站 6.5 in 最大誤差",
+        "value": 16.90367530415037,
+        "tol": 25.0,
+        "unit": "K",
+        "passed": true
+      },
+      {
+        "name": "站 6.5 in RMS",
+        "value": 10.21443066081861,
+        "tol": 15.0,
+        "unit": "K",
+        "passed": true
+      },
+      {
+        "name": "站 29 in 最大誤差",
+        "value": 36.72682525342742,
+        "tol": 25.0,
+        "unit": "K",
+        "passed": false
+      },
+      {
+        "name": "站 29 in RMS",
+        "value": 15.878568151602623,
+        "tol": 15.0,
+        "unit": "K",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "E1",
+    "title": "twin experiment",
+    "truth": {
+      "G_edge": 0.6,
+      "eps_internal": 0.6000000000000001,
+      "sensors": [
+        "+X",
+        "-Y",
+        "+Z",
+        "Electronics stack",
+        "Battery",
+        "Payload"
+      ]
+    },
+    "recovered": {
+      "G_edge": 0.5946628817898001,
+      "eps_internal": 0.6045351452295178
+    },
+    "rms_nominal": 1.4047416797978318,
+    "rms_calibrated": 0.30057540255302234
+  }
+]

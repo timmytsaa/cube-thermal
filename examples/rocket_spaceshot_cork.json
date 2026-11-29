@@ -1,0 +1,183 @@
+{
+  "rocket": {
+    "name": "Space-shot class",
+    "diameter": 0.16,
+    "dry_mass": 40,
+    "propellant_mass": 60,
+    "thrust": 6000,
+    "burn_time": 24,
+    "thrust_curve": null,
+    "cd_table": [
+      [
+        0.0,
+        0.4
+      ],
+      [
+        0.6,
+        0.4
+      ],
+      [
+        0.8,
+        0.42
+      ],
+      [
+        0.9,
+        0.48
+      ],
+      [
+        1.0,
+        0.6
+      ],
+      [
+        1.1,
+        0.62
+      ],
+      [
+        1.2,
+        0.6
+      ],
+      [
+        1.5,
+        0.52
+      ],
+      [
+        2.0,
+        0.42
+      ],
+      [
+        3.0,
+        0.33
+      ],
+      [
+        5.0,
+        0.27
+      ],
+      [
+        10.0,
+        0.25
+      ]
+    ],
+    "launch_elevation_deg": 85.0,
+    "rail_length": 6.0,
+    "launch_altitude": 0.0,
+    "dt": 0.02,
+    "t_max": 600.0,
+    "stop_at": "apogee",
+    "drag": true,
+    "inverse_square_gravity": true
+  },
+  "stations": [
+    {
+      "name": "Nose tip (stagnation)",
+      "kind": "stagnation",
+      "x": 1.0,
+      "nose_radius": 0.008,
+      "cone_half_angle_deg": 10.0,
+      "regime": "auto",
+      "Re_transition": 500000.0,
+      "layers": [
+        {
+          "material": "Stainless 304",
+          "thickness": 0.004,
+          "n_cells": 10
+        }
+      ],
+      "area": 0.002,
+      "eps_out": 0.6,
+      "alpha_out": 0.6,
+      "inner": "adiabatic",
+      "eps_in": 0.8,
+      "T_max_C": 800
+    },
+    {
+      "name": "Nose cone, cork-insulated (x=0.30 m)",
+      "kind": "cone",
+      "x": 0.3,
+      "nose_radius": 0.005,
+      "cone_half_angle_deg": 10.0,
+      "regime": "auto",
+      "Re_transition": 500000.0,
+      "layers": [
+        {
+          "material": "Cork (P50-type)",
+          "thickness": 0.002,
+          "n_cells": 4
+        },
+        {
+          "material": "GFRP / fiberglass",
+          "thickness": 0.003,
+          "n_cells": 6
+        }
+      ],
+      "area": 0.12,
+      "eps_out": 0.85,
+      "alpha_out": 0.6,
+      "inner": "adiabatic",
+      "eps_in": 0.8,
+      "T_max_C": 120
+    },
+    {
+      "name": "Payload bay (x=1.0 m)",
+      "kind": "cylinder",
+      "x": 1.0,
+      "nose_radius": 0.005,
+      "cone_half_angle_deg": 10.0,
+      "regime": "auto",
+      "Re_transition": 500000.0,
+      "layers": [
+        {
+          "material": "Al 6061-T6",
+          "thickness": 0.0025,
+          "n_cells": 6
+        }
+      ],
+      "area": 0.25,
+      "eps_out": 0.85,
+      "alpha_out": 0.6,
+      "inner": "payload",
+      "eps_in": 0.8,
+      "T_max_C": 150
+    },
+    {
+      "name": "Aft body (x=2.5 m)",
+      "kind": "cylinder",
+      "x": 2.5,
+      "nose_radius": 0.005,
+      "cone_half_angle_deg": 10.0,
+      "regime": "auto",
+      "Re_transition": 500000.0,
+      "layers": [
+        {
+          "material": "CFRP (through-thickness)",
+          "thickness": 0.003,
+          "n_cells": 6
+        }
+      ],
+      "area": 0.6,
+      "eps_out": 0.85,
+      "alpha_out": 0.6,
+      "inner": "adiabatic",
+      "eps_in": 0.8,
+      "T_max_C": 120
+    }
+  ],
+  "payload": {
+    "name": "Payload (avionics / CubeSat)",
+    "mass": 4.0,
+    "cp": 900.0,
+    "power": 10.0,
+    "area": 0.2,
+    "emissivity": 0.85,
+    "G_mount": 0.5,
+    "h_conv_sl": 3.0,
+    "T_max_C": 60.0
+  },
+  "T_initial_C": 25.0,
+  "earth_view_factor": 0.5,
+  "T_earth": 255.0,
+  "solar": true,
+  "solar_factor": 0.3183098861837907,
+  "dt": 0.05,
+  "post_flight_s": 60.0,
+  "method": "bdf2"
+}
