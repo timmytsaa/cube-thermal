@@ -533,6 +533,32 @@
     ]
   },
   {
+    "id": "V20",
+    "title": "實測在軌資料：MinXSS-1 3U 立方衛星（ISS 軌道、對日指向）",
+    "category": "M 實測資料",
+    "reference": "J. P. Mason et al., 'CubeSat On-Orbit Temperature Comparison to Thermal-Balance-Tuned-Model Predictions', J. Thermophys. Heat Transf. 2018 (MinXSS-1), Fig. 18 & Tables 6–11",
+    "passed": false,
+    "metrics": [
+      {
+        "name": "中點差 RMS",
+        "value": 19.813217939007266,
+        "tol": 10.0,
+        "unit": "K",
+        "passed": false
+      },
+      {
+        "name": "中點差 ≤ 10 K 的比例",
+        "value": 0.3,
+        "tol": [
+          0.7,
+          1.0
+        ],
+        "unit": "",
+        "passed": false
+      }
+    ]
+  },
+  {
     "id": "E1",
     "title": "twin experiment",
     "truth": {

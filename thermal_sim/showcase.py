@@ -129,6 +129,10 @@ def run_showcase(out_dir="docs", validation_dir="validation_report", gif=True, p
     from .flightdata import fig_d888, simulate_d888
     flight = simulate_d888()
     save(fig_d888(flight), "flight_d888.png")
+    progress("MinXSS-1 on-orbit comparison ...")
+    from .minxss import fig_minxss, simulate_minxss
+    mx = simulate_minxss()
+    save(fig_minxss(mx), "minxss_onorbit.png")
 
     # ---- validation (reuse an existing report, otherwise run it)
     vdst = os.path.join(out_dir, "validation")
@@ -177,6 +181,7 @@ def run_showcase(out_dir="docs", validation_dir="validation_report", gif=True, p
                     isp=rcfg.rocket.isp(), imbalance=rk.transient.energy["relative_imbalance"], cone=cone),
         validation=summary,
         flight=dict(stats=flight.stats, regimes=flight.regimes, t0=flight.t0, T0_C=flight.T0_C, t1=float(flight.t[-1])),
+        minxss=mx.rows,
     )
 
 
@@ -240,7 +245,8 @@ def build_showcase_html(d, repo_url=None, site_url=None, standalone_doc=True) ->
                f'<span>鼻錐外壁最高溫（上限 {cone["limit_max"]:.0f} °C）</span></div>')
     out.append("</div>")
     out.append('<nav class="toc" aria-label="章節"><a href="#cubesat">立方衛星</a><a href="#cases">冷熱工況</a>'
-               '<a href="#rocket">火箭</a><a href="#flight">飛行實測比對</a><a href="#validation">驗證</a>'
+               '<a href="#rocket">火箭</a><a href="#flight">飛行實測比對</a><a href="#minxss">衛星在軌比對</a>'
+               '<a href="#validation">驗證</a>'
                '<a href="#run">自己執行</a></nav>')
 
     # ---------------------------------------------------------------- CubeSat
@@ -366,6 +372,34 @@ t ≥ 19 s 之後誤差在 {s29['max_after19']:.0f} K 以內，最終溫度與�
 （實際在急升初期可能仍在轉捩）、報告使用當日探空大氣而模型使用 USSA‑1976，以及數位化的時間誤差。</p></div>""")
         out.append("</section>")
 
+    # ---------------------------------------------------------------- MinXSS on-orbit
+    mrows = d.get("minxss")
+    if mrows:
+        import numpy as _np
+        dm = _np.array([x["d_mid"] for x in mrows])
+        dp = _np.array([x["d_mid_paper"] for x in mrows])
+        out.append(f"""<section class="block" id="minxss"><h2>衛星在軌實測比對：MinXSS-1（3U、ISS 軌道）</h2>
+<p>MinXSS-1 是科羅拉多大學 LASP 的 3U 立方衛星，2016 年從國際太空站部署，全程對日指向。Mason 等人（2018）公布了冷工況
+（β≈1°）與熱工況（β≈75°）下各子系統的在軌溫度範圍，以及他們以熱平衡試驗調參後的 Thermal Desktop 模型預測。
+這裡用論文附錄的塗層、熱負載與熱導建立本程式的模型，<b>不依飛行資料調參</b>，直接比較。判定準則在比對前訂定：
+溫度範圍中點差的 RMS ≤ 10 K，且至少 70% 的比較在 10 K 內。</p>
+<figure><img src="figures/minxss_onorbit.png" alt="MinXSS-1 在軌溫度範圍：量測、本程式、原論文模型">
+<figcaption>綠：在軌量測；藍：本程式（未調參）；紫：論文的熱平衡調參模型。數值取自論文圖 18。</figcaption></figure>""")
+        out.append('<div class="tbl"><table><thead><tr><th>工況</th><th>子系統</th><th>量測 °C</th><th>本程式 °C</th>'
+                   '<th>中點差 K</th><th>論文模型中點差 K</th></tr></thead><tbody>')
+        for x in mrows:
+            out.append(f'<tr><td>{"冷" if x["case"] == "cold" else "熱"}</td><td>{e(x["item"])}</td>'
+                       f'<td class="num">{_m(x["meas"][0], 0)} ~ {_m(x["meas"][1], 0)}</td>'
+                       f'<td class="num">{_m(x["model"][0])} ~ {_m(x["model"][1])}</td>'
+                       f'<td class="num">{_m(x["d_mid"])}</td><td class="num dim">{_m(x["d_mid_paper"])}</td></tr>')
+        out.append("</tbody></table></div>")
+        out.append(f"""<div class="finding"><b>結果：未通過</b>
+<p>本程式的未調參模型整體偏冷，中點差 RMS {_np.sqrt(_np.mean(dm ** 2)):.1f} K，{int(_np.sum(_np.abs(dm) <= 10))}/{len(dm)}
+在 10 K 內；論文以熱平衡試驗調參後的模型為 RMS {_np.sqrt(_np.mean(dp ** 2)):.1f} K、{int(_np.sum(_np.abs(dp) <= 10))}/{len(dp)}。
+差異主要來自模型簡化：每個面只有一個節點（機身太陽能板與結構板合併，實際以 Delrin 墊圈隔熱）、展開式太陽能板沒有建模、
+黑色陽極處理的結構導軌（α≈0.73）與儀器開孔也沒有納入。這說明在沒有試驗數據調參時，簡化模型的絕對溫度可能差 15–20 K；
+實際設計應以熱平衡試驗（或在軌遙測）配合本程式的「試驗資料比對／校準」功能修正參數。</p></div></section>""")
+
     # ---------------------------------------------------------------- validation
     out.append(f"""<section class="block" id="validation"><h2>驗證：{n_pass}/{len(vcases)} 個案例通過</h2>
 <p>每個案例都把程式結果和一個獨立、可信賴的參考比較：精確解析解、官方標準表列值、文獻型錄值，或獨立的數值方法。
@@ -379,10 +413,11 @@ t ≥ 19 s 之後誤差在 {s29['max_after19']:.0f} K 以內，最終溫度與�
     out.append("</tbody></table></div>")
     twin_txt = (f"雙生試驗示範：從合成資料找回已知參數（G_edge {twin['recovered']['G_edge']:.3f}，真值 {twin['truth']['G_edge']:.3f}；"
                 f"校準後 RMS {twin['rms_calibrated']:.2f} K）。這份資料由程式產生，只證明校準流程可用。") if twin else ""
-    out.append(f"""<div class="note"><b>尚未完成：立方衛星的實測比對</b>
-<p>A–D 類案例證明求解器與各物理模組算得正確，M 類案例用公開的火箭飛行量測檢驗氣動加熱模型。立方衛星的塗層吸收率與發射率、
-接觸熱導、元件功耗這些設計參數是否符合實際硬體，仍需熱真空熱平衡試驗或在軌遙測來確認。程式已內建比對與自動校準流程
-（GUI「試驗資料比對」頁，或 <code>python -m thermal_sim correlate</code>）。</p>
+    out.append(f"""<div class="note"><b>如何解讀</b>
+<p>A–D 類案例證明求解器與各物理模組算得正確；M 類案例用公開的實測資料檢驗整體模型：火箭氣動加熱（NASA TN D‑888）
+層流位置通過、紊流急升段未通過；立方衛星（MinXSS-1）在未調參的情況下偏冷、未通過。你的衛星的塗層、接觸熱導與功耗
+需要用熱真空熱平衡試驗或在軌遙測確認，程式已內建比對與自動校準流程（GUI「試驗資料比對」頁，或
+<code>python -m thermal_sim correlate</code>）。</p>
 <p>{e(twin_txt)}</p></div></section>""")
 
     # ---------------------------------------------------------------- run it

@@ -665,6 +665,31 @@ def v19_flight_nasa_tn_d888():
          Metric("站 29 in RMS", s29["rms"], 15.0, "K")], fig_d888(r))
 
 
+@case
+def v20_minxss_on_orbit():
+    """MinXSS-1 on-orbit temperature ranges (measured telemetry) vs this program's untuned model."""
+    from .minxss import ASSUMPTIONS, REFERENCE, fig_minxss, simulate_minxss
+    r = simulate_minxss()
+    d = np.array([x["d_mid"] for x in r.rows])
+    dp = np.array([x["d_mid_paper"] for x in r.rows])
+    rms = float(np.sqrt(np.mean(d ** 2)))
+    frac = float(np.mean(np.abs(d) <= 10.0))
+    worst = max(r.rows, key=lambda x: abs(x["d_mid"]))
+    return CaseResult(
+        "V20", "實測在軌資料：MinXSS-1 3U 立方衛星（ISS 軌道、對日指向）", "M 實測資料",
+        REFERENCE,
+        "以論文附錄的幾何、塗層、熱負載與熱導建立本程式的 MinXSS-1 模型，不依飛行資料調參，比較冷（β≈1°）與熱"
+        "（β≈75°）工況下 5 個子系統的在軌溫度範圍（論文圖 18）。判定準則在比對前訂定，採論文的 10 °C『可接受』門檻："
+        f"溫度範圍中點差的 RMS ≤ 10 K，且至少 70% 的比較在 10 K 內。結果：本程式平均偏冷 {-d.mean():.1f} K，"
+        f"最大差在{'冷' if worst['case'] == 'cold' else '熱'}工況 {worst['item']}（{worst['d_mid']:+.1f} K）。"
+        f"對照：論文以熱平衡試驗調參後的 Thermal Desktop 模型 RMS {np.sqrt(np.mean(dp ** 2)):.1f} K、"
+        f"{int(np.sum(np.abs(dp) <= 10))}/{len(dp)} 在 10 K 內。主要差異來源：本程式每面只有一個節點"
+        "（太陽能板與結構合併、展開式板未建模），且未含黑色陽極處理的導軌與儀器開孔。"
+        "假設：" + "；".join(ASSUMPTIONS),
+        [Metric("中點差 RMS", rms, 10.0, "K"),
+         Metric("中點差 ≤ 10 K 的比例", frac, (0.7, 1.0), mode="range")], fig_minxss(r))
+
+
 def run_all(progress=None) -> List[CaseResult]:
     out = []
     for k, fn in enumerate(CASES):

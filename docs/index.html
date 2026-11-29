@@ -106,17 +106,17 @@ td.dim{color:var(--ink-2)}
 <div class="eyebrow">thermal_sim v1.0.0 · 模擬結果總覽</div>
 <h1>立方衛星與火箭熱平衡模擬結果</h1>
 <p class="lede">這一頁整理 Cube Thermal 模擬器的代表性結果：3U 立方衛星在 500 km 軌道上的溫度、冷熱工況包絡，
-以及探空火箭上升段的氣動加熱與壁面溫度。最後是 19 個驗證案例的摘要，其中包含一組 NASA 飛行實測資料。頁面上的數字與圖都由程式重新計算產生。</p>
-<div class="links"><a class="primary" href="https://github.com/timmytsaa/cube-thermal">GitHub 原始碼</a><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html">完整驗證報告（19 案例）</a><a href="https://github.com/timmytsaa/cube-thermal/archive/refs/heads/main.zip">下載 ZIP</a></div>
+以及探空火箭上升段的氣動加熱與壁面溫度。最後是 20 個驗證案例的摘要，其中包含一組 NASA 飛行實測資料。頁面上的數字與圖都由程式重新計算產生。</p>
+<div class="links"><a class="primary" href="https://github.com/timmytsaa/cube-thermal">GitHub 原始碼</a><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html">完整驗證報告（20 案例）</a><a href="https://github.com/timmytsaa/cube-thermal/archive/refs/heads/main.zip">下載 ZIP</a></div>
 </header>
 <div class="strip">
-<div class="stat warn"><b>18/19</b><span>驗證案例通過</span></div>
+<div class="stat warn"><b>18/20</b><span>驗證案例通過</span></div>
 <div class="stat"><b>−19 ~ 28 °C</b><span>3U 面板溫度範圍（標稱工況）</span></div>
 <div class="stat warn"><b>−2.6 °C</b><span>電池最低溫（下限 0 °C）</span></div>
 <div class="stat"><b>35.0 km</b><span>火箭最高點，最大馬赫 3.18</span></div>
 <div class="stat warn"><b>260 °C</b><span>鼻錐外壁最高溫（上限 120 °C）</span></div>
 </div>
-<nav class="toc" aria-label="章節"><a href="#cubesat">立方衛星</a><a href="#cases">冷熱工況</a><a href="#rocket">火箭</a><a href="#flight">飛行實測比對</a><a href="#validation">驗證</a><a href="#run">自己執行</a></nav>
+<nav class="toc" aria-label="章節"><a href="#cubesat">立方衛星</a><a href="#cases">冷熱工況</a><a href="#rocket">火箭</a><a href="#flight">飛行實測比對</a><a href="#minxss">衛星在軌比對</a><a href="#validation">驗證</a><a href="#run">自己執行</a></nav>
 <section class="block" id="cubesat">
 <h2>立方衛星：3U、500 km、β 30°、對地指向</h2>
 <div class="spec"><span>面板 Al 6061-T6 1.6 mm</span><span>塗層 Black anodized Al</span>
@@ -193,7 +193,32 @@ td.dim{color:var(--ink-2)}
 t ≥ 19 s 之後誤差在 13 K 以內，最終溫度與量測幾乎一致。可能原因包括：模型假設從頭就是完全紊流
 （實際在急升初期可能仍在轉捩）、報告使用當日探空大氣而模型使用 USSA‑1976，以及數位化的時間誤差。</p></div>
 </section>
-<section class="block" id="validation"><h2>驗證：18/19 個案例通過</h2>
+<section class="block" id="minxss"><h2>衛星在軌實測比對：MinXSS-1（3U、ISS 軌道）</h2>
+<p>MinXSS-1 是科羅拉多大學 LASP 的 3U 立方衛星，2016 年從國際太空站部署，全程對日指向。Mason 等人（2018）公布了冷工況
+（β≈1°）與熱工況（β≈75°）下各子系統的在軌溫度範圍，以及他們以熱平衡試驗調參後的 Thermal Desktop 模型預測。
+這裡用論文附錄的塗層、熱負載與熱導建立本程式的模型，<b>不依飛行資料調參</b>，直接比較。判定準則在比對前訂定：
+溫度範圍中點差的 RMS ≤ 10 K，且至少 70% 的比較在 10 K 內。</p>
+<figure><img src="figures/minxss_onorbit.png" alt="MinXSS-1 在軌溫度範圍：量測、本程式、原論文模型">
+<figcaption>綠：在軌量測；藍：本程式（未調參）；紫：論文的熱平衡調參模型。數值取自論文圖 18。</figcaption></figure>
+<div class="tbl"><table><thead><tr><th>工況</th><th>子系統</th><th>量測 °C</th><th>本程式 °C</th><th>中點差 K</th><th>論文模型中點差 K</th></tr></thead><tbody>
+<tr><td>冷</td><td>ADCS</td><td class="num">−4 ~ 20</td><td class="num">−12.1 ~ −3.3</td><td class="num">−15.7</td><td class="num dim">−4.5</td></tr>
+<tr><td>冷</td><td>CDH/EPS/MoBo</td><td class="num">−1 ~ 38</td><td class="num">−6.0 ~ −1.4</td><td class="num">−22.2</td><td class="num dim">−5.0</td></tr>
+<tr><td>冷</td><td>Battery</td><td class="num">10 ~ 16</td><td class="num">5.0 ~ 6.3</td><td class="num">−7.4</td><td class="num dim">−3.5</td></tr>
+<tr><td>冷</td><td>X123 electronics</td><td class="num">6 ~ 21</td><td class="num">−12.0 ~ −1.2</td><td class="num">−20.1</td><td class="num dim">1.0</td></tr>
+<tr><td>冷</td><td>Solar panel</td><td class="num">−42 ~ 57</td><td class="num">−19.7 ~ 0.6</td><td class="num">−17.0</td><td class="num dim">2.0</td></tr>
+<tr><td>熱</td><td>ADCS</td><td class="num">18 ~ 19</td><td class="num">9.7 ~ 9.9</td><td class="num">−8.7</td><td class="num dim">3.5</td></tr>
+<tr><td>熱</td><td>CDH/EPS/MoBo</td><td class="num">18 ~ 40</td><td class="num">15.7 ~ 15.8</td><td class="num">−13.2</td><td class="num dim">3.0</td></tr>
+<tr><td>熱</td><td>Battery</td><td class="num">17 ~ 21</td><td class="num">12.3 ~ 12.3</td><td class="num">−6.7</td><td class="num dim">3.5</td></tr>
+<tr><td>熱</td><td>X123 electronics</td><td class="num">26 ~ 32</td><td class="num">10.1 ~ 11.0</td><td class="num">−18.5</td><td class="num dim">5.0</td></tr>
+<tr><td>熱</td><td>Solar panel</td><td class="num">41 ~ 65</td><td class="num">10.4 ~ 10.8</td><td class="num">−42.4</td><td class="num dim">32.0</td></tr>
+</tbody></table></div>
+<div class="finding"><b>結果：未通過</b>
+<p>本程式的未調參模型整體偏冷，中點差 RMS 19.8 K，3/10
+在 10 K 內；論文以熱平衡試驗調參後的模型為 RMS 10.7 K、9/10。
+差異主要來自模型簡化：每個面只有一個節點（機身太陽能板與結構板合併，實際以 Delrin 墊圈隔熱）、展開式太陽能板沒有建模、
+黑色陽極處理的結構導軌（α≈0.73）與儀器開孔也沒有納入。這說明在沒有試驗數據調參時，簡化模型的絕對溫度可能差 15–20 K；
+實際設計應以熱平衡試驗（或在軌遙測）配合本程式的「試驗資料比對／校準」功能修正參數。</p></div></section>
+<section class="block" id="validation"><h2>驗證：18/20 個案例通過</h2>
 <p>每個案例都把程式結果和一個獨立、可信賴的參考比較：精確解析解、官方標準表列值、文獻型錄值，或獨立的數值方法。
 完整的指標、容許值與圖表在<a href="https://timmytsaa.github.io/cube-thermal/validation/index.html">驗證報告</a>。</p>
 <div class="tbl"><table><thead><tr><th>ID</th><th>案例</th><th>類別</th><th>主要指標</th><th>判定</th></tr></thead><tbody>
@@ -216,11 +241,13 @@ t ≥ 19 s 之後誤差在 13 K 以內，最終溫度與量測幾乎一致。可
 <tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v17">V17</a></td><td>全模型能量守恆（立方衛星、火箭）</td><td class="cat">D 模型一致性</td><td class="num">立方衛星相對不平衡: 0.000886 </td><td><span class="v pass">通過</span></td></tr>
 <tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v18">V18</a></td><td>溫度相依比熱（集總節點、定熱源）</td><td class="cat">A 解析解</td><td class="num">最大誤差 (Δt=1 s): 0.123 K</td><td><span class="v pass">通過</span></td></tr>
 <tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v19">V19</a></td><td>實測飛行資料：NASA 15° 圓錐蒙皮溫度（Mach 1–5.2）</td><td class="cat">M 實測資料</td><td class="num">站 6.5 in 最大誤差: 16.9 K</td><td><span class="v fail">未通過</span></td></tr>
+<tr><td class="num"><a href="https://timmytsaa.github.io/cube-thermal/validation/index.html#v20">V20</a></td><td>實測在軌資料：MinXSS-1 3U 立方衛星（ISS 軌道、對日指向）</td><td class="cat">M 實測資料</td><td class="num">中點差 RMS: 19.8 K</td><td><span class="v fail">未通過</span></td></tr>
 </tbody></table></div>
-<div class="note"><b>尚未完成：立方衛星的實測比對</b>
-<p>A–D 類案例證明求解器與各物理模組算得正確，M 類案例用公開的火箭飛行量測檢驗氣動加熱模型。立方衛星的塗層吸收率與發射率、
-接觸熱導、元件功耗這些設計參數是否符合實際硬體，仍需熱真空熱平衡試驗或在軌遙測來確認。程式已內建比對與自動校準流程
-（GUI「試驗資料比對」頁，或 <code>python -m thermal_sim correlate</code>）。</p>
+<div class="note"><b>如何解讀</b>
+<p>A–D 類案例證明求解器與各物理模組算得正確；M 類案例用公開的實測資料檢驗整體模型：火箭氣動加熱（NASA TN D‑888）
+層流位置通過、紊流急升段未通過；立方衛星（MinXSS-1）在未調參的情況下偏冷、未通過。你的衛星的塗層、接觸熱導與功耗
+需要用熱真空熱平衡試驗或在軌遙測確認，程式已內建比對與自動校準流程（GUI「試驗資料比對」頁，或
+<code>python -m thermal_sim correlate</code>）。</p>
 <p>雙生試驗示範：從合成資料找回已知參數（G_edge 0.595，真值 0.600；校準後 RMS 0.30 K）。這份資料由程式產生，只證明校準流程可用。</p></div></section>
 <section class="block" id="run"><h2>自己執行</h2>
 <p>需要 Python 3.10 以上，只依賴 numpy、matplotlib 與 pillow。</p>
@@ -231,6 +258,6 @@ python run_gui.py                                  # 圖形介面
 python -m thermal_sim validate --out validation_report   # 重跑全部驗證案例
 python -m thermal_sim showcase --out docs          # 重新產生這一頁</pre>
 </section>
-<footer>產生時間 2026-11-29 22:49 · thermal_sim v1.0.0 · 以 <code>python -m thermal_sim showcase</code> 重現</footer></div>
+<footer>產生時間 2026-11-29 23:26 · thermal_sim v1.0.0 · 以 <code>python -m thermal_sim showcase</code> 重現</footer></div>
 </body>
 </html>

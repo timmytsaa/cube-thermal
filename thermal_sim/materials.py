@@ -81,6 +81,10 @@ COATINGS = {c.name: c for c in [
     Coating("Black body (ideal)", 1.00, 1.00),
     Coating("Gray body 0.5/0.5", 0.50, 0.50),
     Coating("Bare GFRP / paint (rocket)", 0.60, 0.85),
+    # MinXSS-1 thermal-balance-tuned / reference values (Mason et al., Table 10)
+    Coating("Silver Teflon (MinXSS tuned)", 0.09, 0.78),
+    Coating("Delrin", 0.96, 0.87),
+    Coating("MinXSS -X (half Ag-Teflon, half bare Al)", 0.06, 0.41),
 ]}
 
 

@@ -7,7 +7,7 @@
 - **立方衛星在軌熱模型**：1U–12U、多節點（6 面板＋內部元件）、太陽／反照／地球紅外熱環境、地影、姿態（對地、對日、慣性、翻滾）、內部灰體輻射、溫控加熱器。
 - **火箭上升段氣動熱模型**：2-DOF 彈道、美國標準大氣 1976、駐點（Fay–Riddell）與表面（Eckert 參考溫度＋Taylor–Maccoll 圓錐流場）加熱、多層壁面 1-D 傳導、酬載艙。
 - **圖形化介面**（繁體中文，Tkinter）與可直接放進簡報的圖表（PNG/PDF/SVG、3D 機體溫度、GIF 動畫）。
-- **驗證套件**：19 個驗證案例，對照精確解析解、官方標準表列值、文獻型錄值、獨立數值方法，以及 NASA 火箭自由飛行的實測蒙皮溫度；可一鍵產生 HTML 驗證報告。
+- **驗證套件**：20 個驗證案例，對照精確解析解、官方標準表列值、文獻型錄值、獨立數值方法，以及兩組公開實測資料（NASA 火箭自由飛行蒙皮溫度、MinXSS-1 立方衛星在軌溫度）；可一鍵產生 HTML 驗證報告。
 - **試驗資料比對與校準**：匯入熱真空（熱平衡）試驗或在軌遙測 CSV，計算 ΔT 統計並依準則判定，再自動校準不確定參數。
 
 ## 安裝
@@ -73,7 +73,7 @@ python -m pytest -q
 | 立方衛星 | 尺寸、面板材料、各面塗層與太陽電池覆蓋率、內部元件表（質量、比熱、功耗、安裝熱導、加熱器、容許溫度）、軌道高度、β 角、姿態、冷／標稱／熱工況。圖表：溫度歷時（灰底為地影）、各面熱通量、軌道 3D、機體 3D（時間滑桿＋GIF）、溫度範圍 vs 容許值、β 角年變化（含 J2 進動、太陽同步軌道）。 |
 | 火箭 | 推進（平均推力或推力曲線 CSV）、發射仰角、導軌、加熱站位表（駐點／圓錐／圓柱、材料、厚度）、酬載。圖表：彈道、氣動加熱與恢復溫度、壁面／酬載溫度、壁厚方向溫度分布。 |
 | 試驗資料比對／校準 | 載入 CSV、指定感測器對應節點、比對（平均 ΔT、σ、RMS、最大 ΔT）、Nelder–Mead 自動校準 G_edge、內部發射率、安裝熱導倍率、功耗倍率。 |
-| 驗證 V&V | 執行全部 19 個案例、逐案檢視圖與指標、輸出 HTML 報告。 |
+| 驗證 V&V | 執行全部 20 個案例、逐案檢視圖與指標、輸出 HTML 報告。 |
 
 所有圖都能用「匯出圖檔」存成 PNG／PDF／SVG（200 dpi），溫度歷時可匯出 CSV。
 
@@ -102,15 +102,22 @@ python -m pytest -q
 | V17 | 能量守恆 | 立方衛星與火箭完整暫態 ΣCΔT = ∫P dt | D 一致性 |
 | V18 | 溫度相依比熱 | 集總節點 ∫C(T)dT = Qt 解析解、1 階收斂 | A 解析解 |
 | V19 | 火箭飛行實測 | NASA TN D-888：15° 圓錐蒙皮溫度（Mach 1–5.2），以量測彈道驅動模型 | M 實測資料 |
+| V20 | 立方衛星在軌實測 | MinXSS-1（3U、ISS 軌道、對日指向）冷／熱工況 5 個子系統溫度範圍，本程式未調參 | M 實測資料 |
 | E1 | 相關性方法示範 | 雙生試驗：從合成資料找回已知參數 | 方法示範 |
 
 **V19 結果**：判定準則在比對前訂定（最大誤差 ≤ 25 K、RMS ≤ 15 K）。
 - 層流位置（距尖端 6.5 in）通過：最大誤差 16.9 K、RMS 10.2 K。
 - 紊流位置（29 in）未通過：最大誤差 36.7 K、RMS 15.9 K。誤差集中在 t ≈ 17.7 s 的急升段，量測升溫率約 140 K/s，模型的升溫約提前 0.27 s。t ≥ 19 s 之後誤差在 13 K 以內。
 
+**V20 結果**：判定準則在比對前訂定，採論文的 10 °C 門檻：中點差 RMS ≤ 10 K，且至少 70% 在 10 K 內。
+- 本程式依論文附錄參數建模、不調參，結果整體偏冷：RMS 19.8 K，3/10 在 10 K 內，未通過。
+- 對照：論文以熱平衡試驗調參後的模型為 RMS 10.7 K、9/10 在 10 K 內。
+- 差異來自模型簡化：每面只有一個節點（太陽能板與結構合併）、未建模展開式太陽能板、黑色陽極處理導軌與儀器開孔。
+- 這說明沒有試驗數據時，簡化模型的絕對溫度可能差 15–20 K，設計時應以熱平衡試驗配合本程式的比對與校準功能修正參數。數值來自 Mason et al.（2018）圖 18，假設列在 `thermal_sim/minxss.py`。
+
 這項結果如實保留為「未通過」，測試中標記為預期失敗（xfail）。資料來源與數位化方法見 [data/nasa_tn_d888/README.md](data/nasa_tn_d888/README.md)。
 
-**解讀**：A–D 類證明求解器與各物理模組的數學／數值實作正確，且與標準及文獻一致。M 類用公開的飛行量測檢驗火箭氣動加熱模型。立方衛星的材料光學性質、接觸熱導、元件功耗等**設計參數**是否正確，只能用你的硬體量測確認，請見下一節。
+**解讀**：A–D 類證明求解器與各物理模組的數學／數值實作正確，且與標準及文獻一致。M 類用公開的實測資料檢驗整體模型。你的立方衛星的材料光學性質、接觸熱導、元件功耗等**設計參數**是否正確，只能用你的硬體量測確認，請見下一節。
 
 ## 用實際試驗資料驗證
 
@@ -168,7 +175,8 @@ thermal_sim/
   rocket.py       火箭熱模型
   correlation.py  試驗資料讀取、比對、Nelder–Mead 校準、雙生試驗
   flightdata.py   NASA TN D-888 飛行實測比對
-  validation.py   19 個驗證案例            report.py  HTML 報告
+  minxss.py       MinXSS-1 在軌實測比對
+  validation.py   20 個驗證案例            report.py  HTML 報告
   showcase.py     結果展示頁（docs/）
   plotting.py     圖表                      gui.py     圖形介面
 docs/             結果展示頁與驗證報告（GitHub Pages）
@@ -203,3 +211,4 @@ tests/            pytest
 - H. S. Carslaw, J. C. Jaeger, *Conduction of Heat in Solids*, 1959；F. P. Incropera et al., *Fundamentals of Heat and Mass Transfer*.
 - C. B. Rumsey, D. B. Lee, *Measurements of Aerodynamic Heat Transfer and Boundary-Layer Transition on a 15° Cone in Free Flight at Supersonic Mach Numbers up to 5.2*, NASA TN D-888, 1961.
 - Special Metals Corp., *INCONEL alloy 600* data sheet（比熱隨溫度變化）。
+- J. P. Mason, B. Lamprecht, T. N. Woods, C. Downs, *CubeSat On-Orbit Temperature Comparison to Thermal-Balance-Tuned-Model Predictions*, J. Thermophysics and Heat Transfer, 2018（MinXSS-1）。
